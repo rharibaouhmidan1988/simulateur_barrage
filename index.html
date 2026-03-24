@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur Hydro - Compact</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        
+        body {
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        /* Container compact */
+        .simulator-compact {
+            width: 1000px;
+            height: 600px;
+            max-width: 100%;
+            max-height: 100%;
+            background: linear-gradient(145deg, #ffffff, #f0f7fc);
+            border-radius: 35px;
+            box-shadow: 0 20px 40px rgba(0, 40, 60, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid white;
+        }
+        
+        /* Header compact */
+        .sim-header {
+            background: linear-gradient(135deg, #0f4c6b, #0a3a52);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #ffaa33;
+            height: 60px;
+        }
+        
+        .sim-header h2 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .sim-header h2 span {
+            font-size: 1.8rem;
+        }
+        
+        .header-badge {
+            background: #ffaa33;
+            color: #0a3a52;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        /* Main content - grid */
+        .sim-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            grid-template-rows: auto auto;
+            gap: 15px;
+            padding: 18px;
+            overflow: hidden;
+        }
+        
+        /* Zone turbine (gauche) */
+        .turbine-zone {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            background: #e6f0f5;
+            border-radius: 25px;
+            padding: 18px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05), 0 8px 15px rgba(0,0,0,0.1);
+            border: 2px solid white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .turbine-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f4c6b;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .turbine-title span {
+            font-size: 1.5rem;
+        }
+        
+        .machine-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex: 1;
+            gap: 10px;
+        }
+        
+        .machine-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .machine-label {
+            font-weight: 600;
+            color: #0f4c6b;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .turbine-circle {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #c0d0e0, #a0b0c0);
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+            border: 4px solid #7a8a9a;
+        }
+        
+        #turbine {
+            width: 110px;
+            height: 110px;
+            border: 10px solid #ffaa33;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background: #e0e0e0;
+            transition: transform 0.1s linear;
+            color: #0a3a52;
+        }
+        
+        .arrow {
+            font-size: 2.2rem;
+            color: #0f4c6b;
+        }
+        
+        .alternator-box {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #d4af37, #b8860b);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+            border: 4px solid #8b6910;
+            color: white;
+            gap: 5px;
+        }
+        
+        .alternator-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 12px gold);
+            animation: glow 1.5s infinite alternate;
+        }
+        
+        .alternator-status {
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.4);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px gold); }
+            to { filter: drop-shadow(0 0 18px gold); }
+        }
+        
+        /* Stats sous turbine */
+        .stats-mini {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-mini {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 10px 5px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border: 1px solid #b0d0e0;
+        }
+        
+        .stat-mini-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #0f4c6b;
+        }
+        
+        .stat-mini-label {
+            font-size: 0.7rem;
+            color: #5a7a8a;
+        }
+        
+        /* Zone contrôles (droite haut) */
+        .controls-zone {
+            grid-column: 2;
+            grid-row: 1;
+            background: #f5f9fc;
+            border-radius: 25px;
+            padding: 18px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+        
+        .controls-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f4c6b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .slider-item {
+            margin-bottom: 18px;
+        }
+        
+        .slider-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .slider-header span:first-child {
+            font-size: 1.4rem;
+            width: 35px;
+            text-align: center;
+        }
+        
+        .slider-header .slider-label {
+            font-weight: 600;
+            color: #0f4c6b;
+            font-size: 0.95rem;
+        }
+        
+        .slider-header .slider-value {
+            margin-left: auto;
+            background: #0f4c6b;
+            color: white;
+            padding: 4px 15px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        input[type=range] {
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4aa3cf, #0f4c6b);
+            -webkit-appearance: none;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #0f4c6b;
+            cursor: pointer;
+        }
+        
+        /* Zone puissance (droite bas) */
+        .power-zone {
+            grid-column: 2;
+            grid-row: 2;
+            background: linear-gradient(145deg, #0f4c6b, #0a3a52);
+            border-radius: 25px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .power-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .power-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+        
+        .power-unit {
+            font-size: 1.3rem;
+            opacity: 0.7;
+        }
+        
+        .feedback {
+            margin-top: 8px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        /* Barre eau (bas, toute largeur) */
+        .water-row {
+            grid-column: 1 / span 2;
+            grid-row: 3;
+            background: #d4e8f0;
+            border-radius: 25px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+            border: 2px solid white;
+            margin-top: 5px;
+        }
+        
+        .water-icon {
+            font-size: 1.8rem;
+        }
+        
+        .water-bar {
+            flex: 1;
+            height: 14px;
+            background: linear-gradient(90deg, #2a7faf, #4aa3cf);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .water-flow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(255,255,255,0.9) 25%, 
+                rgba(255,255,255,0.1) 50%, 
+                rgba(255,255,255,0.9) 75%, 
+                rgba(255,255,255,0.1) 100%);
+            background-size: 200% 100%;
+            animation: flow 2s linear infinite;
+        }
+        
+        @keyframes flow {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .water-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f4c6b;
+        }
+        
+        .water-stats div {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="simulator-compact">
+        <!-- Header sans 16:9 -->
+        <div class="sim-header">
+            <h2>
+                <span>🌊</span>
+                CENTRALE HYDROÉLECTRIQUE
+            </h2>
+            <div class="header-badge">Turbine + Alternateur</div>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="sim-content">
+            <!-- Zone turbine (gauche) -->
+            <div class="turbine-zone">
+                <div class="turbine-title">
+                    <span>🌀</span> Groupe turbo-alternateur
+                </div>
+                
+                <div class="machine-row">
+                    <!-- Turbine -->
+                    <div class="machine-item">
+                        <div class="machine-label">Turbine</div>
+                        <div class="turbine-circle">
+                            <div id="turbine">⚙️</div>
+                        </div>
+                    </div>
+                    
+                    <div class="arrow">➡️</div>
+                    
+                    <!-- Alternateur -->
+                    <div class="machine-item">
+                        <div class="machine-label">Alternateur</div>
+                        <div class="alternator-box">
+                            <div class="alternator-icon" id="alternatorIcon">⚡</div>
+                            <div class="alternator-status" id="alternatorStatus">Production</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats mini -->
+                <div class="stats-mini">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statHauteur">50 m</div>
+                        <div class="stat-mini-label">Hauteur</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statDebit">20 m³/s</div>
+                        <div class="stat-mini-label">Débit</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statVitesse">0 tr/min</div>
+                        <div class="stat-mini-label">Rotation</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zone contrôles (droite haut) -->
+            <div class="controls-zone">
+                <div class="controls-title">
+                    <span>⚙️</span> Réglages
+                </div>
+                
+                <div class="slider-item">
+                    <div class="slider-header">
+                        <span>🏔️</span>
+                        <span class="slider-label">Hauteur</span>
+                        <span class="slider-value" id="heightValue">50 m</span>
+                    </div>
+                    <input type="range" min="10" max="100" value="50" id="heightSlider">
+                </div>
+                
+                <div class="slider-item">
+                    <div class="slider-header">
+                        <span>🌊</span>
+                        <span class="slider-label">Débit</span>
+                        <span class="slider-value" id="flowValue">20 m³/s</span>
+                    </div>
+                    <input type="range" min="5" max="50" value="20" id="flowSlider">
+                </div>
+            </div>
+            
+            <!-- Zone puissance (droite bas) -->
+            <div class="power-zone">
+                <div class="power-label">⚡ PUISSANCE</div>
+                <div class="power-value">
+                    <span id="powerOutput">0.00</span>
+                    <span class="power-unit">MW</span>
+                </div>
+                <div class="feedback" id="feedback">
+                    💧 Ajuste les curseurs
+                </div>
+            </div>
+            
+            <!-- Barre eau (bas) -->
+            <div class="water-row">
+                <div class="water-icon">💧</div>
+                <div class="water-bar">
+                    <div class="water-flow" id="waterFlow"></div>
+                </div>
+                <div class="water-stats">
+                    <div><span>🏔️</span> <span id="waterHeightStat">50 m</span></div>
+                    <div><span>🌊</span> <span id="waterFlowStat">20 m³/s</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Éléments DOM
+        const heightSlider = document.getElementById("heightSlider");
+        const flowSlider = document.getElementById("flowSlider");
+        const turbine = document.getElementById("turbine");
+        const alternatorIcon = document.getElementById("alternatorIcon");
+        const alternatorStatus = document.getElementById("alternatorStatus");
+        const powerOutput = document.getElementById("powerOutput");
+        const feedback = document.getElementById("feedback");
+        const heightValue = document.getElementById("heightValue");
+        const flowValue = document.getElementById("flowValue");
+        const statHauteur = document.getElementById("statHauteur");
+        const statDebit = document.getElementById("statDebit");
+        const statVitesse = document.getElementById("statVitesse");
+        const waterHeightStat = document.getElementById("waterHeightStat");
+        const waterFlowStat = document.getElementById("waterFlowStat");
+        const waterFlow = document.getElementById("waterFlow");
+        
+        let angle = 0;
+        let lastPower = 0;
+        
+        function updateHydro() {
+            // Valeurs
+            let height = parseFloat(heightSlider.value);
+            let flow = parseFloat(flowSlider.value);
+            
+            // Affichage
+            heightValue.textContent = height + " m";
+            flowValue.textContent = flow + " m³/s";
+            statHauteur.textContent = height + " m";
+            statDebit.textContent = flow + " m³/s";
+            waterHeightStat.textContent = height + " m";
+            waterFlowStat.textContent = flow + " m³/s";
+            
+            // Puissance (MW)
+            let power = (height * flow * 9.81 * 0.85) / 1000;
+            powerOutput.textContent = power.toFixed(2);
+            
+            // Vitesse rotation
+            let speed = Math.min(350, Math.round(power * 5));
+            statVitesse.textContent = speed + " tr/min";
+            
+            // Rotation turbine
+            angle += power * 12;
+            turbine.style.transform = "rotate(" + angle + "deg)";
+            
+            // Animation alternateur
+            if (power > 2) {
+                alternatorIcon.style.animation = "glow 0.4s infinite alternate";
+                alternatorStatus.textContent = "⚡ MAX";
+                alternatorStatus.style.background = "rgba(46, 204, 113, 0.5)";
+            } else if (power > 1) {
+                alternatorIcon.style.animation = "glow 0.8s infinite alternate";
+                alternatorStatus.textContent = "⚡ Fort";
+                alternatorStatus.style.background = "rgba(46, 204, 113, 0.4)";
+            } else if (power > 0.3) {
+                alternatorIcon.style.animation = "glow 1.5s infinite alternate";
+                alternatorStatus.textContent = "⚡ Normal";
+                alternatorStatus.style.background = "rgba(241, 196, 15, 0.5)";
+            } else {
+                alternatorIcon.style.animation = "glow 2.5s infinite alternate";
+                alternatorStatus.textContent = "⏳ Faible";
+                alternatorStatus.style.background = "rgba(231, 76, 60, 0.5)";
+            }
+            
+            // Animation débit eau
+            let flowSpeed = Math.min(2.2, Math.max(0.8, flow / 16));
+            waterFlow.style.animation = `flow ${1.2 / flowSpeed}s linear infinite`;
+            
+            // Feedback
+            if (power < 0.3) {
+                feedback.innerHTML = "💧 Production faible : augmente hauteur ou débit";
+            } else if (power < 1.2) {
+                feedback.innerHTML = "🌊 Bonne production, turbine en marche";
+            } else {
+                feedback.innerHTML = "⚡ Production élevée ! Centrale performante";
+            }
+            
+            lastPower = power;
+        }
+        
+        // Événements
+        heightSlider.addEventListener("input", updateHydro);
+        flowSlider.addEventListener("input", updateHydro);
+        
+        // Initialisation
+        updateHydro();
+        
+        // Animation continue
+        setInterval(function() {
+            if (lastPower > 0.1) {
+                angle += lastPower * 2;
+                turbine.style.transform = "rotate(" + angle + "deg)";
+            }
+        }, 50);
+    </script>
+</body>
+</html>
